@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinyl Music Journal</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFF7E6;
+      --card: #FFFFFF;
+      --primary: #F7C8D3;
+      --primary-dark: #B46A72;
+      --secondary: #A8B58A;
+      --text: #3A2E2F;
+      --muted: #7D6E70;
+      --border: #EADBD5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      background: var(--surface);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active { box-shadow: 0 0 0 2.5px var(--primary-dark); transform: scale(1.1); }
+
+    .clear-btn {
+      background: #FFF0F0;
+      color: #B43E46;
+      border: 1px solid #E5B8BC;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover { background: #FFE2E4; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: var(--text);
+    }
+
+    .tab-btn.recap-tab {
+      background: var(--surface);
+      border-color: var(--secondary);
+    }
+
+    .tab-btn.recap-tab.active {
+      background: var(--secondary);
+      color: #FFFFFF;
+    }
+
+    .month-top-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .month-top-grid { grid-template-columns: 1fr; }
+    }
+
+    .vinyl-stage {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .vinyl-disc {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, transparent 28%, rgba(255,255,255,0.08) 29%, transparent 30%),
+        radial-gradient(circle, transparent 42%, rgba(255,255,255,0.08) 43%, transparent 44%),
+        radial-gradient(circle, transparent 56%, rgba(255,255,255,0.08) 57%, transparent 58%),
+        radial-gradient(circle at center, #2B2829 0%, #151414 100%);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .vinyl-disc.spinning {
+      animation: spinVinyl 6s linear infinite;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid var(--primary-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 22px;
+    }
+
+    .vinyl-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #222;
+      z-index: 3;
+    }
+
+    .spin-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .play-pill {
+      background: var(--primary);
+      border: 1.5px solid var(--primary-dark);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .top-song-caption {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 6px;
+      line-height: 1.25;
+    }
+
+    .recap-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .recap-heading {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .stat-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .auto-verdict {
+      background: #FFFFFF;
+      border-left: 3.5px solid var(--primary-dark);
+      border-radius: 0 10px 10px 0;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .list-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .add-btn {
+      background: var(--primary);
+      border: 1.5px solid var(--primary-dark);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .songs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .song-cover-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px dashed var(--primary-dark);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      font-size: 11px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .song-cover-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .song-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .play-counter-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .play-counter-btn:hover {
+      background: var(--primary);
+    }
+
+    .del-song-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .year-view { display: none; }
+
+    .vinyl-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mini-vinyl-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .mini-disc {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #2B2829 0%, #141313 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+      position: relative;
+    }
+
+    .mini-label {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--primary-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .mini-label img { width: 100%; height: 100%; object-fit: cover; }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 30, 32, 0.35);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+      border: 2px solid var(--border);
+    }
+
+    .form-row { margin-bottom: 10px; }
+    .form-row label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .form-row input, .form-row select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cancel-btn {
+      background: #F4F1EE;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="top-header">
+      <div class="brand-title">Vinyl Music Journal</div>
+      <div class="header-right">
+        <div class="theme-pills" id="themePills" title="Choose color theme"></div>
+        <button class="clear-btn" onclick="clearCurrentMonth()" title="Clear active month">Clear Month</button>
+        <button class="clear-btn" onclick="clearAllData()" title="Reset everything">Clear All</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <div id="monthView">
+      <div class="month-top-grid">
+        <div class="vinyl-stage">
+          <div class="vinyl-disc" id="vinylDisc" onclick="toggleSpin()" title="Click to spin/pause">
+            <div class="vinyl-label" id="vinylLabel">🎵</div>
+            <div class="vinyl-spindle"></div>
+          </div>
+          <div class="spin-controls">
+            <button class="play-pill" id="spinBtn" onclick="toggleSpin()">▶ Spin Vinyl</button>
+          </div>
+          <div class="top-song-caption" id="vinylSongTitle">No song yet</div>
+          <div style="font-size:12px; color:var(--muted);" id="vinylArtistName">Add a track below</div>
+        </div>
+
+        <div class="recap-box">
+          <div class="recap-heading">
+            <span id="recapMonthTitle">January Assessment</span>
+            <span style="font-size:12px; font-weight:700;" id="recapTotalBadge">0 plays</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-kicker">#1 Top Song</div>
+              <div class="stat-val" id="statTopSong">—</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-kicker">Top Artist</div>
+              <div class="stat-val" id="statTopArtist">—</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-kicker">Main Genre</div>
+              <div class="stat-val" id="statTopGenre">—</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-kicker">Listening Vibe</div>
+              <div class="stat-val" id="statVibe">—</div>
+            </div>
+          </div>
+          <div class="auto-verdict" id="autoVerdictText">
+            Add the songs you listened to this month to see your automatic music assessment.
+          </div>
+        </div>
+      </div>
+
+      <div class="list-toolbar">
+        <div class="section-title" id="listHeading">Songs Listened in January</div>
+        <button class="add-btn" onclick="openAddModal()">+ Add Song</button>
+      </div>
+
+      <div class="songs-list" id="songsList"></div>
+    </div>
+
+    <div id="yearView" class="year-view">
+      <div class="recap-box">
+        <div class="recap-heading">
+          <span>✨ Annual Music Wrapped</span>
+          <span style="font-size:12px; font-weight:700;" id="yearTotalPlays">0 total plays</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-kicker">Song of the Year</div>
+            <div class="stat-val" id="yearTopSong">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-kicker">Artist of the Year</div>
+            <div class="stat-val" id="yearTopArtist">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-kicker">Dominant Genre</div>
+            <div class="stat-val" id="yearTopGenre">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-kicker">Most Active Month</div>
+            <div class="stat-val" id="yearTopMonth">—</div>
+          </div>
+        </div>
+        <div class="auto-verdict" id="yearVerdictText">
+          Your yearly assessment will automatically summarize your top artists, genres, and listening habits across all 12 months.
+        </div>
+      </div>
+
+      <div class="vinyl-wall" id="yearVinylWall"></div>
+    </div>
+  </div>
+
+  <input type="file" id="hiddenCoverInput" accept="image/*" style="display:none;" />
+
+  <div class="modal-bg" id="addModal">
+    <div class="modal-card">
+      <div class="section-title" style="margin-bottom:10px;">Add Song to <span id="modalMonthName">January</span></div>
+      <div class="form-row">
+        <label>Album Cover (from gallery)</label>
+        <input type="file" id="modalCoverInput" accept="image/*" />
+      </div>
+      <div class="form-row">
+        <label>Song Title</label>
+        <input type="text" id="modalSongTitle" placeholder="e.g., Plastic Love" />
+      </div>
+      <div class="form-row">
+        <label>Artist</label>
+        <input type="text" id="modalArtist" placeholder="e.g., Mariya Takeuchi" />
+      </div>
+      <div class="form-row">
+        <label>Genre / Vibe</label>
+        <select id="modalGenre">
+          <option value="Pop">Pop</option>
+          <option value="K-Pop">K-Pop</option>
+          <option value="Indie">Indie</option>
+          <option value="R&B / Soul">R&amp;B / Soul</option>
+          <option value="City Pop">City Pop</option>
+          <option value="Ballad">Ballad</option>
+          <option value="Rock / Alt">Rock / Alt</option>
+          <option value="Lo-Fi / Chill">Lo-Fi / Chill</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>How often did you play it?</label>
+        <select id="modalPlays">
+          <option value="15">On Repeat 🔥 (15 plays)</option>
+          <option value="8">Daily Rotation 🎧 (8 plays)</option>
+          <option value="3">Casual Listen ☁️ (3 plays)</option>
+        </select>
+      </div>
+      <div class="modal-btns">
+        <button class="cancel-btn" onclick="closeAddModal()">Cancel</button>
+        <button class="add-btn" onclick="saveNewSong()">Save Song</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const THEMES = [
+      {
+        name: 'Vanilla & Blush',
+        dot: '#F7C8D3',
+        vars: {
+          '--bg': '#FFFFFF', '--surface': '#FFF7E6', '--card': '#FFFFFF',
+          '--primary': '#F7C8D3', '--primary-dark': '#B46A72',
+          '--secondary': '#A8B58A', '--text': '#3A2E2F', '--muted': '#7D6E70', '--border': '#EADBD5'
+        }
+      },
+      {
+        name: 'Eucalyptus & Mist',
+        dot: '#98AA9D',
+        vars: {
+          '--bg': '#FFFFFF', '--surface': '#F2EFE2', '--card': '#FFFFFF',
+          '--primary': '#B3C9D6', '--primary-dark': '#2D3536',
+          '--secondary': '#98AA9D', '--text': '#2D3536', '--muted': '#697C70', '--border': '#D5DDD7'
+        }
+      },
+      {
+        name: 'Powder Blue & Lavender',
+        dot: '#B9A7D8',
+        vars: {
+          '--bg': '#FFFFFF', '--surface': '#F7F9FC', '--card': '#FFFFFF',
+          '--primary': '#BFD7EA', '--primary-dark': '#263B5E',
+          '--secondary': '#B9A7D8', '--text': '#263B5E', '--muted': '#5C7294', '--border': '#D4E1EE'
+        }
+      },
+      {
+        name: 'Cherry & Burgundy',
+        dot: '#F2AEBC',
+        vars: {
+          '--bg': '#FFFFFF', '--surface': '#F2DCDB', '--card': '#FFFFFF',
+          '--primary': '#F2AEBC', '--primary-dark': '#6C0820',
+          '--secondary': '#5A86CB', '--text': '#4A0E1C', '--muted': '#874D59', '--border': '#E5C5C8'
+        }
+      },
+      {
+        name: 'Daisy & Kiwi',
+        dot: '#FEE08E',
+        vars: {
+          '--bg': '#FFFFFF', '--surface': '#FFF8E0', '--card': '#FFFFFF',
+          '--primary': '#FEE08E', '--primary-dark': '#769F13',
+          '--secondary': '#C1D653', '--text': '#3E4224', '--muted': '#787E52', '--border': '#E8E2C3'
+        }
+      }
+    ];
+
+    let data = JSON.parse(localStorage.getItem('vinyl_music_journal_v1')) || {
+      themeIdx: 0,
+      months: {
+        0: [
+          { id: 1, title: 'Ditto', artist: 'NewJeans', genre: 'K-Pop', plays: 15, cover: '' },
+          { id: 2, title: 'Blue Hour', artist: 'TXT', genre: 'Pop', plays: 8, cover: '' }
+        ]
+      }
+    };
+
+    let activeTab = 0;
+    let isSpinning = false;
+    let uploadTargetSongId = null;
+
+    function saveStorage() {
+      localStorage.setItem('vinyl_music_journal_v1', JSON.stringify(data));
+    }
+
+    function applyTheme(idx) {
+      data.themeIdx = idx;
+      const theme = THEMES[idx] || THEMES[0];
+      Object.entries(theme.vars).forEach(([k, v]) => {
+        document.documentElement.style.setProperty(k, v);
+      });
+      saveStorage();
+      renderThemePills();
+    }
+
+    function renderThemePills() {
+      const wrap = document.getElementById('themePills');
+      wrap.innerHTML = '';
+      THEMES.forEach((t, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'theme-dot' + (i === data.themeIdx ? ' active' : '');
+        dot.style.background = t.dot;
+        dot.title = t.name;
+        dot.onclick = () => applyTheme(i);
+        wrap.appendChild(dot);
+      });
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById('tabsBar');
+      bar.innerHTML = '';
+      MONTHS.forEach((m, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (activeTab === i ? ' active' : '');
+        btn.textContent = m.slice(0, 3);
+        btn.onclick = () => { activeTab = i; renderAll(); };
+        bar.appendChild(btn);
+      });
+
+      const recapBtn = document.createElement('button');
+      recapBtn.className = 'tab-btn recap-tab' + (activeTab === 12 ? ' active' : '');
+      recapBtn.textContent = '✨ Year Recap';
+      recapBtn.onclick = () => { activeTab = 12; renderAll(); };
+      bar.appendChild(recapBtn);
+    }
+
+    function toggleSpin() {
+      isSpinning = !isSpinning;
+      const disc = document.getElementById('vinylDisc');
+      const btn = document.getElementById('spinBtn');
+      disc.classList.toggle('spinning', isSpinning);
+      btn.textContent = isSpinning ? '⏸ Pause Vinyl' : '▶ Spin Vinyl';
+    }
+
+    function getMonthSongs(mIdx) {
+      if (!data.months[mIdx]) data.months[mIdx] = [];
+      return data.months[mIdx];
+    }
+
+    function analyzeSongs(songs) {
+      if (!songs || songs.length === 0) return null;
+      const sorted = [...songs].sort((a, b) => b.plays - a.plays);
+      const topSong = sorted[0];
+      const totalPlays = songs.reduce((sum, s) => sum + s.plays, 0);
+
+      const artistCounts = {};
+      const genreCounts = {};
+      songs.forEach(s => {
+        const a = s.artist.trim() || 'Unknown';
+        artistCounts[a] = (artistCounts[a] || 0) + s.plays;
+        genreCounts[s.genre] = (genreCounts[s.genre] || 0) + s.plays;
+      });
+
+      const topArtist = Object.entries(artistCounts).sort((a, b) => b[1] - a[1])[0];
+      const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+      const genrePct = Math.round((topGenre[1] / totalPlays) * 100);
+      const topSongPct = Math.round((topSong.plays / totalPlays) * 100);
+
+      let vibe = 'Balanced Explorer';
+      if (topSongPct >= 50) vibe = 'Heavy Loop Mode 🔥';
+      else if (songs.length >= 6) vibe = 'Playlist Curator 🎧';
+      else if (topGenre[0] === 'Ballad' || topGenre[0] === 'Lo-Fi / Chill') vibe = 'Cozy & Reflective ☁️';
+
+      return { topSong, totalPlays, topArtist: topArtist[0], topGenre: topGenre[0], genrePct, topSongPct, vibe };
+    }
+
+    function renderMonthView() {
+      document.getElementById('monthView').style.display = 'block';
+      document.getElementById('yearView').style.display = 'none';
+
+      const mName = MONTHS[activeTab];
+      const songs = getMonthSongs(activeTab);
+      const sorted = [...songs].sort((a, b) => b.plays - a.plays);
+
+      document.getElementById('recapMonthTitle').textContent = `${mName} Assessment`;
+      document.getElementById('listHeading').textContent = `Songs Listened in ${mName}`;
+
+      const stats = analyzeSongs(songs);
+      const vinylLabel = document.getElementById('vinylLabel');
+
+      if (!stats) {
+        vinylLabel.innerHTML = '🎵';
+        document.getElementById('vinylSongTitle').textContent = 'No song yet';
+        document.getElementById('vinylArtistName').textContent = 'Add a track below';
+        document.getElementById('recapTotalBadge').textContent = '0 plays';
+        document.getElementById('statTopSong').textContent = '—';
+        document.getElementById('statTopArtist').textContent = '—';
+        document.getElementById('statTopGenre').textContent = '—';
+        document.getElementById('statVibe').textContent = '—';
+        document.getElementById('autoVerdictText').textContent =
+          `Add the songs you listened to in ${mName} to get your automatic monthly assessment.`;
+      } else {
+        const top = stats.topSong;
+        vinylLabel.innerHTML = top.cover ? `<img src="${top.cover}" alt="Cover" />` : '💿';
+        document.getElementById('vinylSongTitle').textContent = top.title;
+        document.getElementById('vinylArtistName').textContent = top.artist;
+        document.getElementById('recapTotalBadge').textContent = `${stats.totalPlays} plays`;
+        document.getElementById('statTopSong').textContent = `${top.title} (${top.plays}x)`;
+        document.getElementById('statTopArtist').textContent = stats.topArtist;
+        document.getElementById('statTopGenre').textContent = `${stats.topGenre} (${stats.genrePct}%)`;
+        document.getElementById('statVibe').textContent = stats.vibe;
+        document.getElementById('autoVerdictText').innerHTML =
+          `In <strong>${mName}</strong>, you listened most to <strong>${escapeHtml(top.title)}</strong> by <strong>${escapeHtml(top.artist)}</strong> (${stats.topSongPct}% of your plays), leaning heavily into <strong>${escapeHtml(stats.topGenre)}</strong>.`;
+      }
+
+      const listEl = document.getElementById('songsList');
+      listEl.innerHTML = '';
+
+      sorted.forEach(song => {
+        const row = document.createElement('div');
+        row.className = 'song-row';
+
+        const coverHtml = song.cover
+          ? `<img src="${song.cover}" alt="Cover" />`
+          : `<span>+ Cover</span>`;
+
+        row.innerHTML = `
+          <div class="song-cover-btn" onclick="triggerRowCoverUpload(${song.id})" title="Change cover">${coverHtml}</div>
+          <div class="song-info">
+            <div class="song-name">${escapeHtml(song.title)}</div>
+            <div class="song-sub">${escapeHtml(song.artist)} • ${escapeHtml(song.genre)}</div>
+          </div>
+          <div class="song-actions">
+            <button class="play-counter-btn" onclick="incrementPlay(${song.id})" title="Tap to add +1 play">🎧 ${song.plays}x (+1)</button>
+            <button class="del-song-btn" onclick="deleteSong(${song.id})" title="Remove song">✕</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderYearRecap() {
+      document.getElementById('monthView').style.display = 'none';
+      document.getElementById('yearView').style.display = 'block';
+
+      let allSongs = [];
+      let busiestMonth = { name: '—', plays: 0 };
+
+      MONTHS.forEach((mName, idx) => {
+        const mSongs = getMonthSongs(idx);
+        const mPlays = mSongs.reduce((sum, s) => sum + s.plays, 0);
+        if (mPlays > busiestMonth.plays) {
+          busiestMonth = { name: mName, plays: mPlays };
+        }
+        allSongs = allSongs.concat(mSongs);
+      });
+
+      const stats = analyzeSongs(allSongs);
+      if (!stats) {
+        document.getElementById('yearTotalPlays').textContent = '0 total plays';
+        document.getElementById('yearTopSong').textContent = '—';
+        document.getElementById('yearTopArtist').textContent = '—';
+        document.getElementById('yearTopGenre').textContent = '—';
+        document.getElementById('yearTopMonth').textContent = '—';
+        document.getElementById('yearVerdictText').textContent =
+          'No songs recorded yet. Start logging your monthly tracks to unlock your Year Recap!';
+      } else {
+        const combinedSongs = {};
+        allSongs.forEach(s => {
+          const key = s.title.toLowerCase().trim() + '||' + s.artist.toLowerCase().trim();
+          if (!combinedSongs[key]) {
+            combinedSongs[key] = { title: s.title, artist: s.artist, plays: 0 };
+          }
+          combinedSongs[key].plays += s.plays;
+        });
+        const yearlyTopSong = Object.values(combinedSongs).sort((a, b) => b.plays - a.plays)[0];
+
+        document.getElementById('yearTotalPlays').textContent = `${stats.totalPlays} total plays`;
+        document.getElementById('yearTopSong').textContent = `${yearlyTopSong.title} (${yearlyTopSong.plays}x)`;
+        document.getElementById('yearTopArtist').textContent = stats.topArtist;
+        document.getElementById('yearTopGenre').textContent = `${stats.topGenre} (${stats.genrePct}%)`;
+        document.getElementById('yearTopMonth').textContent = `${busiestMonth.name} (${busiestMonth.plays}x)`;
+        document.getElementById('yearVerdictText').innerHTML =
+          `Your year was defined by <strong>${escapeHtml(stats.topGenre)}</strong> (${stats.genrePct}% of all listens), with <strong>${escapeHtml(stats.topArtist)}</strong> as your #1 artist and <strong>${escapeHtml(yearlyTopSong.title)}</strong> as your most-played track overall.`;
+      }
+
+      const wall = document.getElementById('yearVinylWall');
+      wall.innerHTML = '';
+      MONTHS.forEach((mName, idx) => {
+        const mSongs = [...getMonthSongs(idx)].sort((a, b) => b.plays - a.plays);
+        const top = mSongs[0];
+        const card = document.createElement('div');
+        card.className = 'mini-vinyl-card';
+        card.onclick = () => { activeTab = idx; renderAll(); };
+
+        const labelInner = top && top.cover ? `<img src="${top.cover}" alt="Cover" />` : (top ? '💿' : '—');
+        card.innerHTML = `
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;">${mName}</div>
+          <div class="mini-disc">
+            <div class="mini-label">${labelInner}</div>
+          </div>
+          <div style="font-size:14px; font-weight:700; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ${top ? escapeHtml(top.title) : 'Empty'}
+          </div>
+          <div style="font-size:11px; color:var(--muted);">${top ? escapeHtml(top.artist) : ''}</div>
+        `;
+        wall.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      if (activeTab === 12) renderYearRecap();
+      else renderMonthView();
+    }
+
+    function incrementPlay(songId) {
+      const songs = getMonthSongs(activeTab);
+      const song = songs.find(s => s.id === songId);
+      if (song) {
+        song.plays += 1;
+        saveStorage();
+        renderMonthView();
+      }
+    }
+
+    function deleteSong(songId) {
+      data.months[activeTab] = getMonthSongs(activeTab).filter(s => s.id !== songId);
+      saveStorage();
+      renderMonthView();
+    }
+
+    function clearCurrentMonth() {
+      if (activeTab === 12) {
+        alert('Switch to a specific month tab (Jan–Dec) to clear that month, or use Clear All.');
+        return;
+      }
+      const mName = MONTHS[activeTab];
+      if (!confirm(`Clear all songs in ${mName}?`)) return;
+      data.months[activeTab] = [];
+      saveStorage();
+      renderMonthView();
+    }
+
+    function clearAllData() {
+      if (!confirm('Clear ALL songs across all 12 months?')) return;
+      data.months = {};
+      saveStorage();
+      renderAll();
+    }
+
+    function openAddModal() {
+      document.getElementById('modalMonthName').textContent = MONTHS[activeTab];
+      document.getElementById('modalCoverInput').value = '';
+      document.getElementById('modalSongTitle').value = '';
+      document.getElementById('modalArtist').value = '';
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').style.display = 'none';
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 260;
+          const scale = Math.min(1, size / Math.max(img.width, img.height));
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveNewSong() {
+      const title = document.getElementById('modalSongTitle').value.trim();
+      const artist = document.getElementById('modalArtist').value.trim() || 'Unknown Artist';
+      const genre = document.getElementById('modalGenre').value;
+      const plays = parseInt(document.getElementById('modalPlays').value, 10) || 1;
+      const file = document.getElementById('modalCoverInput').files[0];
+
+      if (!title) {
+        alert('Please enter a song title.');
+        return;
+      }
+
+      const finishSave = (coverData) => {
+        getMonthSongs(activeTab).push({
+          id: Date.now(),
+          title,
+          artist,
+          genre,
+          plays,
+          cover: coverData
+        });
+        saveStorage();
+        closeAddModal();
+        renderMonthView();
+      };
+
+      if (file) compressImage(file, finishSave);
+      else finishSave('');
+    }
+
+    function triggerRowCoverUpload(songId) {
+      uploadTargetSongId = songId;
+      const input = document.getElementById('hiddenCoverInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('hiddenCoverInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !uploadTargetSongId) return;
+      compressImage(file, (coverData) => {
+        const song = getMonthSongs(activeTab).find(s => s.id === uploadTargetSongId);
+        if (song) {
+          song.cover = coverData;
+          saveStorage();
+          renderMonthView();
+        }
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    applyTheme(data.themeIdx || 0);
+    renderAll();
+  </script>
+</body>
+</html>
